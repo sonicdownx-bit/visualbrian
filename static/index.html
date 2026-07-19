@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisualBrian Studio — Editor Inteligente de Video</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/static/index.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- ==============================================
+             PANTALLA 1: DASHBOARD DE PROYECTOS
+             ============================================== -->
+        <main id="dashboard-view" class="view-panel">
+            <header class="studio-header glass">
+                <div class="header-logo">
+                    <i class="fa-solid fa-wand-magic-sparkles logo-icon animate-pulse"></i>
+                    <h1>VisualBrian <span>Studio</span></h1>
+                </div>
+                <div class="header-actions">
+                    <button id="btn-open-settings-modal" class="btn btn-secondary btn-outline" title="Configurar proveedores de IA">
+                        <i class="fa-solid fa-gear"></i> Configuración
+                    </button>
+                    <button id="btn-open-create-modal" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Nuevo Proyecto
+                    </button>
+                </div>
+            </header>
+
+            <section class="projects-section">
+                <h2>Mis Producciones Audiovisuales</h2>
+                <div id="projects-grid" class="projects-grid">
+                    <!-- Los proyectos se cargarán dinámicamente aquí -->
+                    <div class="loading-state">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando producciones...
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==============================================
+             PANTALLA 2: WORKSPACE DEL PROYECTO SELECCIONADO
+             ============================================== -->
+        <main id="workspace-view" class="view-panel hidden">
+            <!-- Header del Proyecto -->
+            <header class="project-header glass">
+                <div class="header-left">
+                    <button id="btn-back-dashboard" class="btn-icon" title="Volver al Panel">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <div class="project-meta-top">
+                            <span id="proj-badge-profile" class="badge">DOCUMENTARY</span>
+                            <span id="proj-badge-ratio" class="badge badge-outline">16:9</span>
+                            <span id="proj-badge-state" class="badge badge-success">IDEA</span>
+                        </div>
+                        <h2 id="proj-title-display">Nombre del Proyecto</h2>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="btn-show-run-panel" class="btn btn-primary">
+                        <i class="fa-solid fa-play"></i> Ejecutar Pipeline
+                    </button>
+                    <button id="btn-download-xml" class="btn btn-secondary btn-outline hidden">
+                        <i class="fa-solid fa-download"></i> Descargar FCPXML / XML
+                    </button>
+                </div>
+            </header>
+
+            <!-- Grid de Workspace Principal -->
+            <div class="workspace-grid">
+                
+                <!-- Panel de Control Lateral / Ejecución -->
+                <aside id="pipeline-control-panel" class="panel-card glass hidden">
+                    <div class="panel-header">
+                        <h3>Configuración del Pipeline</h3>
+                        <button id="btn-close-run-panel" class="btn-close">&times;</button>
+                    </div>
+                    <form id="run-pipeline-form">
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="run-resume">
+                                <span><i class="fa-solid fa-rotate-left"></i> Reutilizar etapas ya completadas (Resume)</span>
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="run-skip-search">
+                                <span><i class="fa-solid fa-magnifying-glass-slash"></i> Omitir búsqueda de recursos (Usar placeholders)</span>
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="run-skip-ai">
+                                <span><i class="fa-solid fa-robot"></i> Omitir generación de recursos por IA</span>
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="run-skip-download">
+                                <span><i class="fa-solid fa-cloud-arrow-down"></i> Omitir descarga física de videos</span>
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="run-no-captions">
+                                <span><i class="fa-solid fa-closed-captioning"></i> Desactivar pista de subtítulos</span>
+                            </label>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="run-export">Exportación</label>
+                                <select id="run-export" class="form-control">
+                                    <option value="davinci" selected>DaVinci Resolve (.fcpxml)</option>
+                                    <option value="premiere">Adobe Premiere (.xml)</option>
+                                    <option value="none">Ninguna</option>
+                                </select>
+                            </div>
+                            <div class="form-group half">
+                                <label for="run-target-os">Sist. Operativo</label>
+                                <select id="run-target-os" class="form-control">
+                                    <option value="windows" selected>Windows</option>
+                                    <option value="macos">macOS</option>
+                                    <option value="linux">Linux</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="run-omit-spatial">
+                                <span>Omitir reencuadres espaciales nativos</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fa-solid fa-rocket animate-bounce"></i> Iniciar Ejecución
+                        </button>
+                    </form>
+                </aside>
+
+                <!-- Panel de Reencuadre Interactivo (se muestra al seleccionar clip V1) -->
+                <aside id="reframe-editor-panel" class="panel-card glass hidden reframe-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3><i class="fa-solid fa-crop-simple"></i> Reencuadre Interactivo</h3>
+                            <p class="reframe-subtitle">Ajusta la región visible del clip en pantalla vertical 9:16.</p>
+                        </div>
+                        <button id="btn-close-reframe" class="btn-close">&times;</button>
+                    </div>
+
+                    <!-- Informacion del clip seleccionado -->
+                    <div class="reframe-clip-info">
+                        <span class="badge badge-outline" id="reframe-clip-id-badge">—</span>
+                        <span class="reframe-time-range" id="reframe-time-range">0.0s – 0.0s</span>
+                    </div>
+
+                    <!-- Simulador visual de recorte 9:16 -->
+                    <div class="reframe-simulator-wrapper">
+                        <div class="reframe-label-row">
+                            <span class="reframe-label">Vista previa del recorte 9:16</span>
+                        </div>
+                        <div class="reframe-simulator-outer">
+                            <div class="preview-container-9-16">
+                                <div id="reframe-preview-source-16-9">
+                                    <div id="reframe-subject-indicator"></div>
+                                    <span class="source-label">Fuente 16:9</span>
+                                </div>
+                                <div class="mask-overlay-left"></div>
+                                <div class="mask-overlay-right"></div>
+                                <div class="crop-frame-indicator"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Control de X-Interest -->
+                    <div class="reframe-controls">
+                        <div class="reframe-control-row">
+                            <label>
+                                <i class="fa-solid fa-left-right"></i>
+                                Posición Horizontal
+                            </label>
+                            <span id="reframe-value-label" class="reframe-value-display">Centro (0.50)</span>
+                        </div>
+                        <div class="reframe-slider-container">
+                            <span class="reframe-pole-label"><i class="fa-solid fa-arrow-left"></i> Izq</span>
+                            <input type="range" id="reframe-x-slider" min="0" max="1" step="0.01" value="0.5" class="reframe-slider">
+                            <span class="reframe-pole-label">Der <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                        <div class="reframe-presets">
+                            <button class="preset-btn" data-value="0.0">◀ Extremo Izq.</button>
+                            <button class="preset-btn active" data-value="0.5">◉ Centro</button>
+                            <button class="preset-btn" data-value="1.0">Extremo Der. ▶</button>
+                        </div>
+                        <div class="reframe-computed">
+                            <span class="computed-label">position_offset_x calculado:</span>
+                            <code id="reframe-computed-offset">0.000</code>
+                        </div>
+                    </div>
+
+                    <!-- Botón de guardado -->
+                    <div class="reframe-footer">
+                        <p class="reframe-notice">
+                            <i class="fa-solid fa-circle-info"></i>
+                            Guardar invalidará la exportación actual. Deberás re-exportar el proyecto.
+                        </p>
+                        <button id="btn-save-reframe" class="btn btn-primary btn-block">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Reencuadre
+                        </button>
+                        <div id="reframe-save-status" class="reframe-save-status hidden"></div>
+                    </div>
+                </aside>
+
+                <!-- Panel de Logs de Ejecución Activos -->
+
+                <section class="workspace-main">
+                    <!-- Fases de Pipeline -->
+                    <div class="pipeline-tracker glass">
+                        <div class="tracker-step" data-step="narrative">
+                            <div class="step-circle"><i class="fa-solid fa-pen-nib"></i></div>
+                            <span>Narrativa</span>
+                        </div>
+                        <div class="tracker-line"></div>
+                        <div class="tracker-step" data-step="storyboard">
+                            <div class="step-circle"><i class="fa-solid fa-images"></i></div>
+                            <span>Storyboard</span>
+                        </div>
+                        <div class="tracker-line"></div>
+                        <div class="tracker-step" data-step="search">
+                            <div class="step-circle"><i class="fa-solid fa-magnifying-glass"></i></div>
+                            <span>Búsqueda</span>
+                        </div>
+                        <div class="tracker-line"></div>
+                        <div class="tracker-step" data-step="download">
+                            <div class="step-circle"><i class="fa-solid fa-download"></i></div>
+                            <span>Descarga</span>
+                        </div>
+                        <div class="tracker-line"></div>
+                        <div class="tracker-step" data-step="timeline">
+                            <div class="step-circle"><i class="fa-solid fa-sliders"></i></div>
+                            <span>Timeline</span>
+                        </div>
+                        <div class="tracker-line"></div>
+                        <div class="tracker-step" data-step="export">
+                            <div class="step-circle"><i class="fa-solid fa-file-export"></i></div>
+                            <span>Exportar</span>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Progreso de Descargas -->
+                    <div id="download-progress-card" class="panel-card glass hidden">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-cloud-arrow-down"></i> Descarga de Recursos</h3>
+                            <span id="download-progress-percent" class="progress-percent-label">0%</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div id="download-progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                        <div id="download-progress-stats" class="progress-stats">
+                            <span class="stat-item"><i class="fa-solid fa-circle-check" style="color: var(--color-success);"></i> <b id="dl-completed">0</b> completados</span>
+                            <span class="stat-item"><i class="fa-solid fa-spinner fa-spin" style="color: var(--color-warning);"></i> <b id="dl-in-progress">0</b> descargando</span>
+                            <span class="stat-item"><i class="fa-solid fa-clock" style="color: var(--text-muted);"></i> <b id="dl-pending">0</b> en cola</span>
+                            <span class="stat-item"><i class="fa-solid fa-circle-xmark" style="color: var(--color-danger);"></i> <b id="dl-failed">0</b> fallidos</span>
+                            <span class="stat-item">de <b id="dl-total">0</b> total</span>
+                        </div>
+                        <div id="download-progress-status" class="progress-status-text"></div>
+                    </div>
+
+                    <!-- Consola de Ejecución en Vivo -->
+                    <div id="live-console-card" class="panel-card glass hidden">
+                        <div class="panel-header">
+                            <h3 class="terminal-title"><i class="fa-solid fa-terminal"></i> Consola en Vivo (pipeline.log)</h3>
+                            <button id="btn-toggle-console" class="btn-icon-small"><i class="fa-solid fa-chevron-up"></i></button>
+                        </div>
+                        <div id="terminal-output" class="terminal-output">
+                            <!-- Logs de ejecución aquí -->
+                        </div>
+                    </div>
+
+                    <!-- Pestañas de Visualización del Proyecto -->
+                    <div class="tabs-container glass">
+                        <div class="tabs-header">
+                            <button class="tab-btn active" data-tab="tab-timeline"><i class="fa-solid fa-sliders"></i> Línea de Tiempo</button>
+                            <button class="tab-btn" data-tab="tab-storyboard"><i class="fa-solid fa-clapperboard"></i> Storyboard & Blocks</button>
+                            <button class="tab-btn" data-tab="tab-journal"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Eventos</button>
+                        </div>
+
+                        <!-- Pestaña 1: Timeline Visualizer -->
+                        <div id="tab-timeline" class="tab-content active">
+                            <div class="timeline-visualizer-wrapper">
+                                <div class="timeline-toolbar">
+                                    <div class="toolbar-left" style="display: flex; align-items: center; gap: 16px;">
+                                        <h4>Línea de Tiempo Multitrack</h4>
+                                        <button id="btn-re-export" class="btn btn-secondary hidden" style="font-size: 0.78rem; padding: 6px 12px; height: 32px; gap: 6px; border-color: rgba(139, 92, 246, 0.4);">
+                                            <i class="fa-solid fa-file-signature" style="color: var(--accent-purple);"></i> Actualizar Exportación
+                                        </button>
+                                    </div>
+                                    <div class="zoom-controls">
+                                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                                        <input type="range" id="timeline-zoom-slider" min="1" max="20" value="5" step="0.5">
+                                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                                    </div>
+                                </div>
+                                <div class="timeline-tracks-container">
+                                    <!-- Video Tracks -->
+                                    <div class="track-group video-group">
+                                        <div class="track-header">
+                                            <span class="track-type-badge video">V2</span>
+                                            <span class="track-title">Subtítulos (Micro-textos)</span>
+                                        </div>
+                                        <div class="track-lane-row" id="lane-v2"></div>
+                                    </div>
+                                    <div class="track-group video-group">
+                                        <div class="track-header">
+                                            <span class="track-type-badge video">V1</span>
+                                            <span class="track-title">B-Roll Principal (Recursos)</span>
+                                        </div>
+                                        <div class="track-lane-row" id="lane-v1"></div>
+                                    </div>
+
+                                    <!-- Audio Tracks -->
+                                    <div class="track-group audio-group">
+                                        <div class="track-header">
+                                            <span class="track-type-badge audio">A1</span>
+                                            <span class="track-title">Voz en Off (Master)</span>
+                                        </div>
+                                        <div class="track-lane-row" id="lane-a1"></div>
+                                    </div>
+                                    <div class="track-group audio-group">
+                                        <div class="track-header">
+                                            <span class="track-type-badge audio">A2</span>
+                                            <span class="track-title">Música de Fondo</span>
+                                        </div>
+                                        <div class="track-lane-row" id="lane-a2"></div>
+                                    </div>
+                                    <div class="track-group audio-group">
+                                        <div class="track-header">
+                                            <span class="track-type-badge audio">A3</span>
+                                            <span class="track-title">Foley / Efectos de Sonido</span>
+                                        </div>
+                                        <div class="track-lane-row" id="lane-a3"></div>
+                                    </div>
+                                    
+                                    <!-- Timeline Ruler -->
+                                    <div class="timeline-ruler" id="timeline-ruler"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pestaña 2: Storyboard Grid -->
+                        <div id="tab-storyboard" class="tab-content">
+                            <div class="storyboard-grid" id="storyboard-grid">
+                                <!-- Cargado dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- Pestaña 3: Journal Events -->
+                        <div id="tab-journal" class="tab-content">
+                            <div class="journal-wrapper">
+                                <table class="journal-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Hora</th>
+                                            <th>Evento de Dominio</th>
+                                            <th>Detalles y Datos</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="journal-tbody">
+                                        <!-- Cargado dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==============================================
+         MODAL: CREAR NUEVO PROYECTO
+         ============================================== -->
+    <div id="create-modal" class="modal-overlay hidden">
+        <div class="modal-content glass animate-scale">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-clapperboard"></i> Crear Nueva Producción</h2>
+                <button id="btn-close-modal" class="btn-close">&times;</button>
+            </div>
+            <form id="create-project-form">
+                <div class="form-group">
+                    <label for="create-name">Nombre del Proyecto</label>
+                    <input type="text" id="create-name" required placeholder="Ej. Presentación Satélites Starlink" class="form-control">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group third">
+                        <label for="create-profile">Perfil Estético</label>
+                        <select id="create-profile" class="form-control">
+                            <option value="DOCUMENTARY" selected>Documental (Calidad/Cumplimiento)</option>
+                            <option value="GAMER">Gamer (Dinámico/Rápido)</option>
+                            <option value="TUTORIAL">Tutorial (Informativo)</option>
+                            <option value="CYBERSECURITY">Ciberseguridad (Cyberpunk/Misterioso)</option>
+                        </select>
+                    </div>
+                    <div class="form-group third">
+                        <label for="create-ratio">Relación de Aspecto</label>
+                        <select id="create-ratio" class="form-control">
+                            <option value="16:9" selected>Horizontal (16:9)</option>
+                            <option value="9:16">Vertical TikTok/Short (9:16)</option>
+                        </select>
+                    </div>
+                    <div class="form-group third">
+                        <label for="create-fps">Tasa de Cuadros (fps)</label>
+                        <input type="number" id="create-fps" value="24.0" step="0.1" required class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Entrada de Contenido</label>
+                    <div class="radio-toggle">
+                        <label class="radio-label">
+                            <input type="radio" name="input_type" value="idea" checked>
+                            <span><i class="fa-solid fa-lightbulb"></i> Idea Corta (IA expande)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="input_type" value="script">
+                            <span><i class="fa-solid fa-align-left"></i> Guion Estructurado (.txt)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label id="input-text-label" for="create-input-text">Describe tu idea para el video</label>
+                    <textarea id="create-input-text" required placeholder="Ej. Un video explicativo sobre satélites Starlink orbitando la Tierra en caravana..." class="form-control textarea"></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Inicializar Proyecto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         MODAL: CONFIGURACIÓN DE PROVEEDORES DE IA
+         ============================================== -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-content glass animate-scale settings-modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-gear"></i> Configuración de Proveedores de IA</h2>
+                <button id="btn-close-settings-modal" class="btn-close">&times;</button>
+            </div>
+            <p class="settings-intro">
+                Configura tus API keys de IA. El motor elegirá automáticamente el mejor proveedor
+                según el perfil del proyecto. <strong>Si no configuras nada, el sistema usa
+                motores deterministas locales</strong> (sin coste ni red).
+            </p>
+
+            <form id="settings-form">
+                <!-- Sección LLM (comprensión de la historia) -->
+                <div class="settings-section">
+                    <h3 class="settings-section-title">
+                        <i class="fa-solid fa-brain"></i> Comprensión de Historia (LLM)
+                    </h3>
+                    <div id="llm-providers-list" class="providers-list">
+                        <!-- Cargado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Sección Generación de Imágenes -->
+                <div class="settings-section">
+                    <h3 class="settings-section-title">
+                        <i class="fa-solid fa-image"></i> Generación de Imágenes (IA)
+                    </h3>
+                    <div id="image-providers-list" class="providers-list">
+                        <!-- Cargado dinámicamente -->
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="btn-cancel-settings-modal" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar Configuración
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script del Cliente -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

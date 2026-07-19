@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Entornos y secretos
+.env
+.env.*
+config/providers.json
+config/secrets.*
+
+# Bases de datos locales
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Descargas y proyectos generados (pesados, regenerables)
+downloads/
+projects/
+
+# Exportaciones de prueba (regenerables por tests)
+test_exports_davinci/
+test_exports_missing/
+test_exports_premiere/
+test_exports_sanitize/
+test_orchestrator_smoke_*/
+_pdf_text/
+
+# Sistema operativo / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/

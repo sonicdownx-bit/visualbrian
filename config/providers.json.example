@@ -1,0 +1,41 @@
+﻿{
+    "active_llm":  null,
+    "active_image":  null,
+    "providers":  {
+                      "groq":  {
+                                   "api_key":  "",
+                                   "model":  "llama-3.3-70b-versatile",
+                                   "enabled":  false
+                               },
+                      "openai_llm":  {
+                                         "api_key":  "",
+                                         "model":  "gpt-4o-mini",
+                                         "enabled":  false
+                                     },
+                      "anthropic":  {
+                                        "api_key":  "",
+                                        "model":  "claude-3-5-haiku-20241022",
+                                        "enabled":  false
+                                    },
+                      "google":  {
+                                     "api_key":  "",
+                                     "model":  "gemini-2.0-flash",
+                                     "enabled":  false
+                                 },
+                      "fal_ai":  {
+                                     "api_key":  "",
+                                     "model":  "fal-ai/flux/schnell",
+                                     "enabled":  false
+                                 },
+                      "replicate":  {
+                                        "api_key":  "",
+                                        "model":  "black-forest-labs/flux-1.1-pro",
+                                        "enabled":  false
+                                    },
+                      "openai_image":  {
+                                           "api_key":  "",
+                                           "model":  "dall-e-3",
+                                           "enabled":  false
+                                       }
+                  }
+}
